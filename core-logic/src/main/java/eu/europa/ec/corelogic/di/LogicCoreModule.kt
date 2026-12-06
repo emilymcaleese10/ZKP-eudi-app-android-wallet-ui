@@ -95,8 +95,10 @@ fun provideWalletCoreTrustMarkController(
 
 @Single
 fun provideWalletCoreConfig(
+    context: Context,
     registrationCheckProvider: RegistrationCheckProvider
 ): WalletCoreConfig = WalletCoreConfigImpl(
+    context = context,
     registrationCheckProvider = registrationCheckProvider
 )
 

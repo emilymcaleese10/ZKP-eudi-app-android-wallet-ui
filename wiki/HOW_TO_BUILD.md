@@ -1,4 +1,4 @@
-# Building The Reference Apps To Interact With Issuing And Verifying Services
+how would I go about rubning this on a real phone# Building The Reference Apps To Interact With Issuing And Verifying Services
 
 ## Table of contents
 

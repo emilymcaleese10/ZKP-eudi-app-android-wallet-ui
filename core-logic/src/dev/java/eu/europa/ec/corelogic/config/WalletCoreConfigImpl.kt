@@ -16,10 +16,12 @@
 
 package eu.europa.ec.corelogic.config
 
+import android.content.Context
 import eu.europa.ec.corelogic.BuildConfig
 import eu.europa.ec.corelogic.model.DocumentIdentifier
 import eu.europa.ec.corelogic.provider.RegistrationCheckProvider
 import eu.europa.ec.eudi.etsi119602.datamodel.Uri
+import eu.europa.ec.eudi.iso18013.transfer.zkp.ZkResponsePolicy
 import eu.europa.ec.eudi.etsi1196x2.consultation.AttestationClassifications
 import eu.europa.ec.eudi.etsi1196x2.consultation.AttestationIdentifier
 import eu.europa.ec.eudi.etsi1196x2.consultation.AttestationIdentifierPredicate
@@ -38,12 +40,15 @@ import eu.europa.ec.eudi.wallet.transfer.openId4vp.ClientIdScheme
 import eu.europa.ec.eudi.wallet.transfer.openId4vp.Format
 import eu.europa.ec.eudi.wallet.transfer.openId4vp.TransactionDataType
 import eu.europa.ec.eudi.wallet.trust.TrustPolicy
+import eu.europa.ec.eudi.wallet.zkp.LongfellowCircuits
+import eu.europa.ec.eudi.wallet.zkp.LongfellowZkSystemRepository
 import kotlinx.coroutines.runBlocking
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 internal class WalletCoreConfigImpl(
+    private val context: Context,
     private val registrationCheckProvider: RegistrationCheckProvider,
 ) : WalletCoreConfig {
 
@@ -61,6 +66,16 @@ internal class WalletCoreConfigImpl(
                         userAuthenticationRequired = false,
                         userAuthenticationTimeout = 30.seconds,
                         useStrongBoxForKeys = true
+                    )
+                    // ZK proofs for ISO 18013-5 (in-person) and DC API mdoc requests. The four
+                    // Longfellow v7 circuits ship in wallet-core's assets. Strict: if a requested
+                    // proof cannot be generated, the document is not disclosed (no silent fallback
+                    // to the full credential).
+                    configureZkp(
+                        zkSystemRepository = LongfellowZkSystemRepository(
+                            LongfellowCircuits.get(context)
+                        ).build(),
+                        zkResponsePolicy = ZkResponsePolicy.Strict
                     )
                     configureOpenId4Vp {
                         withClientIdSchemes(
